@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.example.myfirebase"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.myfirebase"

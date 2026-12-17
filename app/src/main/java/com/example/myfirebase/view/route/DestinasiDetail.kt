@@ -1,10 +1,6 @@
 package com.example.myfirebase.view.route
 
-object DestinasiDetail {
-}
-
 import com.example.myfirebase.R
-import com.example.myfirebase.view.route.DestinasiNavigasi
 
 object DestinasiDetail : DestinasiNavigasi {
     override val route = "detail_siswa"

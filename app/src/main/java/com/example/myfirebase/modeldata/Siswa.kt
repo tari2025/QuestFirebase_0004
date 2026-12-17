@@ -4,29 +4,31 @@ data class Siswa(
     val id: Long = 0,
     val nama: String = "",
     val alamat: String = "",
-    val telepon: String = ""
+    val telpon: String = ""
 )
 
 data class DetailSiswa(
     val id: Long = 0,
     val nama: String = "",
     val alamat: String = "",
-    val telepon: String = ""
+    val telpon: String = ""
 )
 
 fun DetailSiswa.toDataSiswa(): Siswa = Siswa(
     id = id,
     nama = nama,
     alamat = alamat,
-    telepon = telepon
+    telpon = telpon
 )
 
 fun Siswa.toDetailSiswa(): DetailSiswa = DetailSiswa(
     id = id,
     nama = nama,
     alamat = alamat,
-    telepon = telepon
+    telpon = telpon
 )
+
+typealias UIStateSiswa = UiStateSiswa
 
 data class UiStateSiswa(
     val detailSiswa: DetailSiswa = DetailSiswa(),
