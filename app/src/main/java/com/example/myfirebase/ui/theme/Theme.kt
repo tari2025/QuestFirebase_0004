@@ -44,3 +44,12 @@ fun MyfirebaseTheme(
         else -> LightColorScheme
     }
 
+    MaterialTheme(
+        colorScheme = colorScheme.copy(
+            background = Color(0xFFFFE4EC),
+            onBackground = Color(0xFF222222)
+        ),
+        typography = Typography,
+        content = content
+    )
+}
