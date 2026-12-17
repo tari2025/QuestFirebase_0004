@@ -7,3 +7,10 @@ Menambah data
 
 mengedit data siswa
 
+menghapus data siswa
+<img width="247" height="474" alt="{71EEED84-17CD-4AF4-A7D5-426F1E2FE7A7}" src="https://github.com/user-attachments/assets/7689d8cc-3777-490f-bb20-f37d9b80f65b" />
+
+<img width="261" height="458" alt="{6F810B25-0724-45F7-843B-91787395B684}" src="https://github.com/user-attachments/assets/28a020e9-893e-4a4e-83cc-a5406761d66b" />
+
+
+
