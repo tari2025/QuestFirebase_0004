@@ -104,7 +104,10 @@ fun HostNavigasi(
         ) {
 
             EditSiswaScreen(
-                navigateBack = kembaliKeHome
+                navigateBack = kembaliKeHome,
+                onNavigateUp = {
+                    navController.popBackStack()
+                }
             )
         }
     }
