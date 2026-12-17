@@ -12,20 +12,33 @@ import com.example.myfirebase.view.route.DestinasiDetail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
+sealed interface StatusUIDetail {
+
+    data class Success(
+        val statusiswa: Siswa
+    ) : StatusUIDetail
+
+    data object Loading : StatusUIDetail
+
+    data class Error(
+        val message: String
+    ) : StatusUIDetail
+}
+
 class DetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
 
-    private val siswaId: String =
-        checkNotNull(
-            savedStateHandle[DestinasiDetail.itemIdArg]
+    private val siswaId: String = checkNotNull(
+        savedStateHandle.get<String>(
+            DestinasiDetail.itemIdArg
         )
+    )
 
-    var siswa by mutableStateOf<Siswa?>(null)
-        private set
-
-    var isLoading by mutableStateOf(true)
+    var statusUIDetail: StatusUIDetail by mutableStateOf(
+        StatusUIDetail.Loading
+    )
         private set
 
     var isDeleting by mutableStateOf(false)
@@ -35,45 +48,61 @@ class DetailViewModel(
         private set
 
     init {
-        loadDetail()
+        getSatuSiswa()
     }
 
-    fun loadDetail() {
+    fun getSatuSiswa() {
+
         viewModelScope.launch {
 
-            isLoading = true
-            errorMessage = null
+            statusUIDetail = StatusUIDetail.Loading
 
             try {
-                siswa = repositorySiswa.getSatuSiswa(siswaId)
+
+                val siswa = repositorySiswa.getSatuSiswa(
+                    siswaId
+                )
+
+                statusUIDetail = StatusUIDetail.Success(siswa)
+
             } catch (e: CancellationException) {
                 throw e
+
             } catch (e: Exception) {
-                siswa = null
-                errorMessage = e.localizedMessage
-                    ?: "Gagal mengambil detail siswa"
-            } finally {
-                isLoading = false
+
+                statusUIDetail = StatusUIDetail.Error(
+                    e.localizedMessage
+                        ?: "Gagal memuat data siswa"
+                )
             }
         }
     }
 
-    suspend fun deleteSiswa(): Boolean {
+    suspend fun hapusSatuSiswa(): Boolean {
 
-        if (isDeleting) return false
+        if (isDeleting) {
+            return false
+        }
 
         isDeleting = true
         errorMessage = null
 
         return try {
+
             repositorySiswa.deleteDataSiswa(siswaId)
+
             true
+
         } catch (e: CancellationException) {
             throw e
+
         } catch (e: Exception) {
+
             errorMessage = e.localizedMessage
                 ?: "Gagal menghapus data siswa"
+
             false
+
         } finally {
             isDeleting = false
         }
