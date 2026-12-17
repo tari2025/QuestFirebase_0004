@@ -44,3 +44,10 @@ fun MyfirebaseTheme(
         else -> LightColorScheme
     }
 
+    MaterialTheme(
+        colorScheme = colorScheme.copy(
+
+            // Background pink pastel
+            background = Color(0xFFFFE4EC),
+            onBackground = Color(0xFF222222),
+
