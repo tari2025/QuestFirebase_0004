@@ -51,3 +51,10 @@ fun MyfirebaseTheme(
             background = Color(0xFFFFE4EC),
             onBackground = Color(0xFF222222),
 
+            // Tombol utama pink pekat
+            primary = Color(0xFFC2185B),
+            onPrimary = Color.White,
+
+
+    )
+}
