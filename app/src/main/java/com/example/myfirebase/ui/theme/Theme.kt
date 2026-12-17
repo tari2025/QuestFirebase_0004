@@ -55,6 +55,12 @@ fun MyfirebaseTheme(
             primary = Color(0xFFC2185B),
             onPrimary = Color.White,
 
+            // Tombol tambah siswa
+            primaryContainer = Color(0xFFD81B60),
+            onPrimaryContainer = Color.White
 
+        ),
+        typography = Typography,
+        content = content
     )
 }
