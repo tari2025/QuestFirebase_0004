@@ -1,5 +1,3 @@
-package com.example.myfirebase.repositori
-
 
 package com.example.myfirebase.repositori
 
@@ -20,6 +18,6 @@ class AplikasiDataSiswa : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        this.container = DefaultContainerApp()
+        container = DefaultContainerApp()
     }
 }
