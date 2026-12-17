@@ -1,5 +1,8 @@
 Tampilan database: 
 <br/>
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/dddb0a59-d28b-4f11-bf0d-fa528bcff24e" />
+
+<br/>
 Menambah data 
 <br/>
 <img width="266" height="437" alt="{C15835AE-216D-4D6A-A220-DA4EB19C568A}" src="https://github.com/user-attachments/assets/a38953b2-b9f0-427e-9bfd-9b5c151d00e2" />
