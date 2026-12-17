@@ -1,6 +1,5 @@
-package com.example.mydatasiswa.view
+package com.example.myfirebase.view
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,72 +9,71 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.mydatasiswa.R
-import com.example.mydatasiswa.modeldata.DataSiswa
-import com.example.mydatasiswa.uicontroller.route.DestinasiDetail
-import com.example.mydatasiswa.viewmodel.DetailViewModel
-import com.example.mydatasiswa.viewmodel.PenyediaViewModel
-import com.example.mydatasiswa.viewmodel.StatusUIDetail
+import com.example.myfirebase.modeldata.Siswa
+import com.example.myfirebase.viewmodel.DetailViewModel
+import com.example.myfirebase.viewmodel.PenyediaViewModel
+import com.example.myfirebase.viewmodel.StatusUIDetail
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailSiswaScreen(
-    navigateToEditItem: (Int) -> Unit,
+    navigateToEditItem: (String) -> Unit,
     navigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DetailViewModel = viewModel(
         factory = PenyediaViewModel.Factory
     )
 ) {
+
+    val coroutineScope = rememberCoroutineScope()
+    val uiState = viewModel.statusUIDetail
+
     Scaffold(
         topBar = {
             SiswaTopAppBar(
-                title = stringResource(DestinasiDetail.titleRes),
+                title = "Detail Siswa",
                 canNavigateBack = true,
                 navigateUp = navigateBack
             )
         },
+
         floatingActionButton = {
-            val uiState = viewModel.statusUIDetail
-
-            FloatingActionButton(
-                onClick = {
-                    when (uiState) {
-                        is StatusUIDetail.Success ->
-                            navigateToEditItem(uiState.statusiswa.id)
-
-                        else -> {}
-                    }
-                },
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.padding(
-                    dimensionResource(id = R.dimen.padding_large)
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = stringResource(R.string.update)
-                )
+            if (uiState is StatusUIDetail.Success) {
+                FloatingActionButton(
+                    onClick = {
+                        navigateToEditItem(uiState.statusiswa.id)
+                    },
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit siswa"
+                    )
+                }
             }
         },
+
         modifier = modifier
+
     ) { innerPadding ->
 
-        val coroutineScope = rememberCoroutineScope()
-
         BodyDetailSiswa(
-            statusUIDetail = viewModel.statusUIDetail,
+            statusUIDetail = uiState,
+            isDeleting = viewModel.isDeleting,
+            errorMessage = viewModel.errorMessage,
+
             onDelete = {
                 coroutineScope.launch {
-                    viewModel.hapusSatuSiswa()
-                    navigateBack()
+                    if (viewModel.hapusSatuSiswa()) {
+                        navigateBack()
+                    }
                 }
             },
+
             modifier = Modifier
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
@@ -86,23 +84,25 @@ fun DetailSiswaScreen(
 @Composable
 private fun BodyDetailSiswa(
     statusUIDetail: StatusUIDetail,
+    isDeleting: Boolean,
+    errorMessage: String?,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    var deleteConfirmationRequired by rememberSaveable {
+        mutableStateOf(false)
+    }
+
     Column(
-        modifier = modifier.padding(
-            dimensionResource(id = R.dimen.padding_medium)
-        ),
-        verticalArrangement = Arrangement.spacedBy(
-            dimensionResource(id = R.dimen.padding_medium)
-        )
+        modifier = modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        var deleteConfirmationRequired by rememberSaveable {
-            mutableStateOf(false)
-        }
 
         when (statusUIDetail) {
+
             is StatusUIDetail.Success -> {
+
                 DetailDataSiswa(
                     siswa = statusUIDetail.statusiswa,
                     modifier = Modifier.fillMaxWidth()
@@ -112,10 +112,17 @@ private fun BodyDetailSiswa(
                     onClick = {
                         deleteConfirmationRequired = true
                     },
+                    enabled = !isDeleting,
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(stringResource(R.string.delete))
+                    Text(
+                        if (isDeleting) {
+                            "Menghapus..."
+                        } else {
+                            "Hapus Siswa"
+                        }
+                    )
                 }
             }
 
@@ -124,22 +131,31 @@ private fun BodyDetailSiswa(
             }
 
             is StatusUIDetail.Error -> {
-                Text("Gagal memuat detail siswa")
+                Text(
+                    text = statusUIDetail.message,
+                    color = MaterialTheme.colorScheme.error
+                )
             }
         }
 
+        errorMessage?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
         if (deleteConfirmationRequired) {
+
             DeleteConfirmationDialog(
                 onDeleteConfirm = {
                     deleteConfirmationRequired = false
                     onDelete()
                 },
+
                 onDeleteCancel = {
                     deleteConfirmationRequired = false
-                },
-                modifier = Modifier.padding(
-                    dimensionResource(id = R.dimen.padding_medium)
-                )
+                }
             )
         }
     }
@@ -147,9 +163,10 @@ private fun BodyDetailSiswa(
 
 @Composable
 fun DetailDataSiswa(
-    siswa: DataSiswa,
+    siswa: Siswa,
     modifier: Modifier = Modifier
 ) {
+
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(
@@ -157,44 +174,28 @@ fun DetailDataSiswa(
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         )
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    dimensionResource(id = R.dimen.padding_medium)
-                ),
-            verticalArrangement = Arrangement.spacedBy(
-                dimensionResource(id = R.dimen.padding_medium)
-            )
+                .padding(16.dp),
+
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+
             BarisDetailData(
-                labelResID = R.string.nama,
-                itemDetail = siswa.nama,
-                modifier = Modifier.padding(
-                    horizontal = dimensionResource(
-                        id = R.dimen.padding_medium
-                    )
-                )
+                label = "Nama",
+                itemDetail = siswa.nama
             )
 
             BarisDetailData(
-                labelResID = R.string.alamat,
-                itemDetail = siswa.alamat,
-                modifier = Modifier.padding(
-                    horizontal = dimensionResource(
-                        id = R.dimen.padding_medium
-                    )
-                )
+                label = "Alamat",
+                itemDetail = siswa.alamat
             )
 
             BarisDetailData(
-                labelResID = R.string.telpon,
-                itemDetail = siswa.telpon,
-                modifier = Modifier.padding(
-                    horizontal = dimensionResource(
-                        id = R.dimen.padding_medium
-                    )
-                )
+                label = "Telepon",
+                itemDetail = siswa.telpon
             )
         }
     }
@@ -202,18 +203,22 @@ fun DetailDataSiswa(
 
 @Composable
 private fun BarisDetailData(
-    @StringRes labelResID: Int,
+    label: String,
     itemDetail: String,
     modifier: Modifier = Modifier
 ) {
-    Row(modifier = modifier) {
-        Text(stringResource(labelResID))
+    Row(
+        modifier = modifier.fillMaxWidth()
+    ) {
 
-        Spacer(modifier = Modifier.weight(1f))
+        Text(label)
+
+        Spacer(modifier = Modifier.width(16.dp))
 
         Text(
             text = itemDetail,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f)
         )
     }
 }
@@ -221,23 +226,26 @@ private fun BarisDetailData(
 @Composable
 private fun DeleteConfirmationDialog(
     onDeleteConfirm: () -> Unit,
-    onDeleteCancel: () -> Unit,
-    modifier: Modifier = Modifier
+    onDeleteCancel: () -> Unit
 ) {
+
     AlertDialog(
         onDismissRequest = onDeleteCancel,
+
         title = {
             Text("Perhatian")
         },
+
         text = {
             Text("Apakah Anda yakin ingin menghapus data siswa?")
         },
-        modifier = modifier,
+
         dismissButton = {
             TextButton(onClick = onDeleteCancel) {
                 Text("Tidak")
             }
         },
+
         confirmButton = {
             TextButton(onClick = onDeleteConfirm) {
                 Text("Ya")
